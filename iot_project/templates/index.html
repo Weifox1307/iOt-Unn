@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>IoT Greenhouse Control</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f9; display: flex; justify-content: center; padding: 50px; }
+        .card { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 350px; }
+        h1 { color: #333; font-size: 20px; text-align: center; }
+        .param { display: flex; justify-content: space-between; margin: 15px 0; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .value { font-weight: bold; color: #2c3e50; }
+        .status-on { color: green; font-weight: bold; }
+        .status-off { color: red; font-weight: bold; }
+        button { width: 100%; padding: 10px; background: #3498db; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background: #2980b9; }
+    </style>
+    <!-- Автообновление страницы каждые 5 секунд, чтобы видеть данные от датчика -->
+    <meta http-equiv="refresh" content="5">
+</head>
+<body>
+    <div class="card">
+        <h1>Мониторинг Теплицы</h1>
+        
+        <div class="param">
+            <span>Температура:</span>
+            <span class="value">{{ data.temperature }} °C</span>
+        </div>
+        
+        <div class="param">
+            <span>Влажность:</span>
+            <span class="value">{{ data.humidity }} %</span>
+        </div>
+        
+        <div class="param">
+            <span>Статус насоса:</span>
+            <span class="{{ 'status-on' if data.pump_status == 'ON' else 'status-off' }}">
+                {{ data.pump_status }}
+            </span>
+        </div>
+
+        <form action="/control" method="post">
+            <button type="submit">Переключить насос</button>
+        </form>
+        
+        <p style="font-size: 10px; color: #999; text-align: center; margin-top: 20px;">
+            Данные обновляются автоматически каждые 5 сек.
+        </p>
+    </div>
+</body>
+</html>
