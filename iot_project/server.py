@@ -3,7 +3,6 @@ from flask import Flask, render_template, request, jsonify, redirect, url_for
 app = Flask(__name__)
 
 # 1. КОНЦЕПЦИЯ (MODEL): Состояние системы
-# Это имитация базы данных. В реальном IoT тут была бы БД SQLite или PostgreSQL.
 iot_system_state = {
     "temperature": 22.0,
     "humidity": 50.0,
@@ -26,25 +25,22 @@ def control_device():
     else:
         iot_system_state['pump_status'] = "OFF"
     
-    # ИСПОЛЬЗУЕМ РЕДИРЕКТ: 
-    # После обработки команды мы перенаправляем браузер на главную страницу (/).
-    # Это решает проблему ошибки "Method Not Allowed" при автообновлении.
     return redirect(url_for('index'))
 
 
-# --- ИНФОРМАЦИОННАЯ СИСТЕМА (СБОР ДАННЫХ ЧЕРЕЗ API) ---
+# --- ИНФОРМАЦИОННАЯ СИСТЕМА ---
 
 @app.route('/api/update', methods=['POST'])
 def update_sensor_data():
     """Реализация сбора данных от эмуляторов устройств"""
-    data = request.json  # Получаем JSON от 'железа'
+    data = request.json
     
-    # Обновляем состояние в нашей 'базе данных'
+    # Обновляем состояние
     if data:
         iot_system_state['temperature'] = data.get('temp', iot_system_state['temperature'])
         iot_system_state['humidity'] = data.get('hum', iot_system_state['humidity'])
     
-    # ОТВЕТ СИСТЕМЫ (Управление):
+    # ОТВЕТ СИСТЕМЫ:
     # Отправляем устройству текущую команду для насоса.
     # Так устройство узнает, нужно ли ему физически включиться.
     return jsonify({
